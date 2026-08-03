@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Club Chat</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#16151C;min-height:100vh;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:18px;padding:20px;
+    font-family:ui-sans-serif,system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+
+  .chat{width:100%;max-width:620px;background:#3A3A44;border-radius:8px;overflow:hidden;
+    box-shadow:0 24px 60px rgba(0,0,0,.6)}
+
+  .top{background:#4E4E5A;display:flex;align-items:center;gap:14px;padding:13px 16px}
+  .back{font:900 26px/1 "Arial Black",Impact,sans-serif;color:#fff}
+  .shield{width:34px;height:36px;background:linear-gradient(#EA4444,#AE1C1C);
+    clip-path:polygon(0 0,100% 0,100% 70%,50% 100%,0 70%);
+    display:grid;place-items:center;font:900 15px "Arial Black",sans-serif;color:#fff}
+  .cname{font:900 22px/1 "Arial Black",Impact,sans-serif;color:#fff;flex:1}
+  .count{background:#3C3C47;border-radius:9px;padding:7px 14px;
+    font:900 17px "Arial Black",sans-serif;color:#fff}
+
+  .feed{padding:14px 16px;display:flex;flex-direction:column;gap:15px}
+  .row{display:flex;gap:8px;align-items:flex-start}
+  .av{width:40px;height:40px;flex:none;border-radius:7px;border:3px solid #E0568A;background:#6C4A9E;
+    display:grid;place-items:center;font:900 16px "Arial Black",sans-serif;color:#fff;margin-top:3px}
+  .av.b{border-color:#E03B3B;background:#42538F} .av.c{border-color:#3BC7E0;background:#2A6E52}
+  .av.d{border-color:#E0A93B;background:#7E3552} .av.e{border-color:#8A5AE0;background:#35527E}
+  .av.f{border-color:#5AE08A;background:#7E5228}
+
+  .bub{position:relative;flex:1;min-width:0;background:#2BA5F0;border-radius:9px;
+    padding:8px 14px 10px;cursor:pointer;border:2px solid transparent;transition:border-color .12s}
+  .bub::before{content:"";position:absolute;left:-8px;top:12px;width:0;height:0;
+    border:7px solid transparent;border-right-color:#2BA5F0;border-left:0}
+  .bub:hover,.bub:focus-visible{border-color:#FFC93C;outline:none}
+  .head{display:flex;align-items:baseline;gap:10px;margin-bottom:1px}
+  .nm{font:900 18px/1.15 "Arial Black",Impact,sans-serif;color:#fff}
+  .role{font:800 13.5px sans-serif;color:#C9E9FF;margin-left:auto}
+  .ago{font:800 13.5px sans-serif;color:#C9E9FF;opacity:.85}
+  .txt{font:800 16.5px/1.32 sans-serif;color:#fff;word-wrap:break-word}
+  .tag{display:none;margin-top:6px;font:800 10px sans-serif;letter-spacing:.09em;
+    text-transform:uppercase;color:#084568}
+  .row.on .tag{display:block}
+  .row.native .tag{color:#B9E2FF}
+  @media (prefers-reduced-motion:no-preference){
+    .row.on .txt{animation:p .2s cubic-bezier(.2,1.4,.4,1)}
+    @keyframes p{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+  }
+
+  .bar{display:flex;align-items:center;gap:9px;padding:12px 16px 15px}
+  .ic{width:44px;height:44px;flex:none;border-radius:9px;display:grid;place-items:center;
+    font-size:21px;background:#484852}
+  .ic.e{background:#FFC93C}
+  .say{flex:1;min-width:0;background:#2A2A33;border-radius:999px;padding:12px 18px;color:#71768A;
+    font:800 15px sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .g{width:50px;height:44px;flex:none;border-radius:9px;background:#484852;border:2px solid #5C5C6C;
+    box-shadow:0 3px 0 #23232B;display:grid;place-items:center;font-size:21px;cursor:pointer;transition:.12s}
+  .g[aria-pressed="true"]{background:#FFC93C;border-color:#FFC93C;box-shadow:0 3px 0 #B8890F}
+  .g:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  .q{width:50px;height:44px;flex:none;border-radius:9px;background:#2E93EA;
+    box-shadow:0 3px 0 #1B6FB8;display:grid;place-items:center;
+    font:900 18px "Arial Black",sans-serif;color:#fff}
+
+  .langs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:620px}
+  .langs button{font:700 12.5px sans-serif;background:#26262E;color:#8B8B9C;border:1px solid #3A3A46;
+    border-radius:7px;padding:7px 11px;cursor:pointer;transition:.12s}
+  .langs button:hover{border-color:#2BA5F0;color:#DEDEE8}
+  .langs button[aria-pressed="true"]{background:#2BA5F0;border-color:#2BA5F0;color:#fff}
+  .langs button:focus-visible{outline:2px solid #FFC93C;outline-offset:2px}
+  body.clean .langs{display:none}
+</style>
+</head>
+<body>
+
+<div class="chat">
+  <div class="top">
+    <span class="back">&#10094;</span>
+    <span class="shield">SB</span>
+    <span class="cname">Sharp Squad</span>
+    <span class="count">&#128100; 6/29</span>
+  </div>
+  <div class="feed" id="feed"></div>
+  <div class="bar">
+    <span class="ic">&#128250;</span>
+    <span class="ic e">&#128512;</span>
+    <span class="say" id="say">Say something...</span>
+    <button class="g" id="globe" aria-pressed="false" aria-label="Translate">&#127760;</button>
+    <span class="q">&#8226;&#8226;&#8226;</span>
+  </div>
+</div>
+
+<div class="langs" id="langs"></div>
+
+<script>
+const LANGS=[{c:"en",l:"English",f:"\u{1F1EC}\u{1F1E7}"},{c:"es",l:"Espanol",f:"\u{1F1EA}\u{1F1F8}"},
+{c:"pt",l:"Portugues",f:"\u{1F1E7}\u{1F1F7}"},{c:"ar",l:"Arabic",f:"\u{1F1F8}\u{1F1E6}",rtl:1},
+{c:"ko",l:"Korean",f:"\u{1F1F0}\u{1F1F7}"},{c:"tr",l:"Turkce",f:"\u{1F1F9}\u{1F1F7}"},
+{c:"id",l:"Indonesia",f:"\u{1F1EE}\u{1F1E9}"},{c:"de",l:"Deutsch",f:"\u{1F1E9}\u{1F1EA}"},
+{c:"fr",l:"Francais",f:"\u{1F1EB}\u{1F1F7}"}];
+
+/* ── EDIT YOUR CLUB HERE ─────────────────────────────────────────────
+   n = name   av = a..f (avatar colour)   role   ago
+   src = the language it was typed in
+   t   = the same message in every language                          */
+const MSGS=[
+{n:"Léo",av:"a",role:"Member",ago:"7h 23m ago",src:"pt",t:{
+ pt:"alguém quer jogar duo?",en:"anyone want to play duo?",es:"¿alguien quiere jugar dúo?",
+ ar:"من يريد اللعب دو؟",
+ ko:"듀오 하실 분?",tr:"düeto oynamak isteyen var mı?",
+ id:"ada yang mau main duo?",de:"will jemand Duo spielen?",fr:"quelqu'un veut jouer en duo ?"}},
+{n:"지훈",av:"b",role:"Senior",ago:"5h 25m ago",src:"ko",t:{
+ ko:"클럽 리그 시작했어요!",en:"club league started!",
+ es:"¡empezó la liga de club!",pt:"a liga do clube começou!",
+ ar:"بدأ دوري النادي!",
+ tr:"kulüp ligi başladı!",id:"liga klub sudah mulai!",
+ de:"die Club-Liga hat begonnen!",fr:"la ligue de club a commencé !"}},
+{n:"ياسين",av:"c",role:"Member",ago:"4h 02m ago",src:"ar",t:{
+ ar:"مين عنده كينجي؟",
+ en:"who has Kenji?",es:"¿quién tiene a Kenji?",pt:"quem tem o Kenji?",
+ ko:"케지 있는 사람?",tr:"Kenji kimde var?",
+ id:"siapa yang punya Kenji?",de:"wer hat Kenji?",fr:"qui a Kenji ?"}},
+{n:"Emre",av:"d",role:"Vice President",ago:"2h 11m ago",src:"tr",t:{
+ tr:"bu hafta kim aktif?",en:"who's active this week?",es:"¿quién está activo esta semana?",
+ pt:"quem está ativo essa semana?",
+ ar:"مين نشيط هذا الأسبوع؟",
+ ko:"이번 주에 누가 활동해요?",
+ id:"siapa yang aktif minggu ini?",de:"wer ist diese Woche aktiv?",fr:"qui est actif cette semaine ?"}},
+{n:"Mateo",av:"e",role:"Member",ago:"48m ago",src:"es",t:{
+ es:"necesito 2 trofeos más",en:"I need 2 more trophies",pt:"preciso de mais 2 troféus",
+ ar:"أحتاج كأسين إضافيين",
+ ko:"트로피 2개 더 필요해요",tr:"2 kupaya daha ihtiyacım var",
+ id:"aku butuh 2 piala lagi",de:"ich brauche noch 2 Trophäen",fr:"il me faut 2 trophées de plus"}},
+{n:"Putri",av:"f",role:"Member",ago:"12m ago",src:"id",t:{
+ id:"aku free setelah jam 8",en:"I'm free after 8",es:"estoy libre después de las 8",
+ pt:"tô livre depois das 8",
+ ar:"أنا متفرغ بعد الثامنة",
+ ko:"8시 이후에 시간 돼요",tr:"8'den sonra müsaitim",
+ de:"ich habe nach 20 Uhr Zeit",fr:"je suis libre après 20 h"}}];
+
+const NAT={en:"Your language",es:"Tu idioma",pt:"Seu idioma",
+ ar:"لغتك",ko:"내 언어",tr:"Senin dilin",
+ id:"Bahasamu",de:"Deine Sprache",fr:"Ta langue"};
+const TRD={en:"Translated",es:"Traducido",pt:"Traduzido",
+ ar:"مُترجم",ko:"번역됨",tr:"Çevrildi",
+ id:"Diterjemahkan",de:"Übersetzt",fr:"Traduit"};
+const SAY={en:"Say something...",es:"Di algo...",pt:"Diga algo...",
+ ar:"...قل شيئاً",ko:"메시지 입력...",
+ tr:"Bir şeyler yaz...",id:"Tulis sesuatu...",de:"Sag etwas...",fr:"Dis quelque chose..."};
+
+var feed=document.getElementById('feed'),globe=document.getElementById('globe'),
+    box=document.getElementById('langs'),say=document.getElementById('say');
+var tgt="en",on=false;
+function rtl(c){var L=LANGS.filter(function(x){return x.c===c;})[0];return !!(L&&L.rtl);}
+
+LANGS.forEach(function(L){
+  var b=document.createElement('button');
+  b.type='button';b.setAttribute('data-c',L.c);b.textContent=L.f+" "+L.l;
+  b.setAttribute('aria-pressed',String(L.c===tgt));
+  b.onclick=function(){tgt=L.c;sync();draw();};
+  box.appendChild(b);
+});
+function sync(){
+  var bs=box.querySelectorAll('button');
+  for(var i=0;i<bs.length;i++) bs[i].setAttribute('aria-pressed',String(bs[i].getAttribute('data-c')===tgt));
+}
+function draw(){
+  var open={},cur=feed.querySelectorAll('.row.on');
+  for(var k=0;k<cur.length;k++) open[cur[k].getAttribute('data-i')]=1;
+  feed.innerHTML='';
+  MSGS.forEach(function(m,i){
+    var native=(m.src===tgt),row=document.createElement('div');
+    row.className='row'+(native?' native':'');row.setAttribute('data-i',i);
+    if(on||open[i]) row.className+=' on';
+    var lit=row.className.indexOf(' on')>-1;
+    var body=lit?(m.t[tgt]||m.t.en):m.t[m.src], lang=lit?tgt:m.src;
+    row.innerHTML='<div class="av '+m.av+'">'+m.n.charAt(0)+'</div>'+
+      '<div class="bub" tabindex="0" role="button">'+
+      '<div class="head"><span class="nm">'+m.n+'</span>'+
+      '<span class="role">'+m.role+'</span><span class="ago">'+m.ago+'</span></div>'+
+      '<div class="txt" dir="'+(rtl(lang)?'rtl':'ltr')+'">'+body+'</div>'+
+      '<div class="tag">'+(native?NAT[tgt]:TRD[tgt]+' · '+m.src.toUpperCase())+'</div></div>';
+    var bub=row.querySelector('.bub');
+    function flip(){ row.className=(row.className.indexOf(' on')>-1)
+      ? row.className.replace(' on','') : row.className+' on'; draw(); }
+    bub.onclick=flip;
+    bub.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();flip();}};
+    feed.appendChild(row);
+  });
+  say.textContent=SAY[tgt]||SAY.en; say.dir=rtl(tgt)?'rtl':'ltr';
+  globe.setAttribute('aria-pressed',String(on));
+}
+function all(v){
+  on=v; var rs=feed.querySelectorAll('.row');
+  for(var i=0;i<rs.length;i++){
+    if(v&&rs[i].className.indexOf(' on')<0) rs[i].className+=' on';
+    if(!v) rs[i].className=rs[i].className.replace(' on','');
+  }
+  draw();
+}
+globe.onclick=function(){all(!on);};
+
+/* T = translate on/off   H = hide the language row   1-9 = pick a language */
+document.addEventListener('keydown',function(e){
+  var k=(e.key||'').toLowerCase();
+  if(k==='t') all(!on);
+  if(k==='h') document.body.className=(document.body.className?'':'clean');
+  var n=parseInt(e.key,10);
+  if(n>=1&&n<=LANGS.length){tgt=LANGS[n-1].c;sync();draw();}
+});
+draw();
+</script>
+</body>
+</html>
